@@ -1,6 +1,7 @@
 package com.example.educationalcenter.ui.screens.admin
 
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,8 +17,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.model.PaymentStatus
-import com.example.myapplication.viewmodel.AdminViewModel
+import com.example.educationalcenter.ui.model.PaymentStatus
+import com.example.educationalcenter.ui.viewmodel.AdminViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,12 +32,14 @@ fun DashboardScreen(
     val pendingPayments = viewModel.paymentRequests.filter { it.status == PaymentStatus.PENDING }
 
     Scaffold(
+        containerColor = AdminColors.Background,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = AdminColors.Background),
                 title = {
                     Column {
-                        Text("ADMIN CONTROL CENTER", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        Text("Welcome back, Admin", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("ADMIN CONTROL CENTER", fontSize = 11.sp, color = AdminColors.Accent, fontWeight = FontWeight.Bold)
+                        Text("Welcome back, Admin", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AdminColors.TextPrimary)
                     }
                 }
             )
@@ -49,15 +52,15 @@ fun DashboardScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. بطاقة إجمالي الأرباح (Total Revenue Card)
+            // 1. Total Revenue card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                    colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
-                        Text("TOTAL REVENUE", color = Color.LightGray, fontSize = 12.sp)
+                        Text("TOTAL REVENUE", color = AdminColors.TextSecondary, fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             "EGP ${String.format("%,.0f", viewModel.totalRevenue)}",
@@ -78,9 +81,9 @@ fun DashboardScreen(
                 }
             }
 
-            // 2. الإجراءات السريعة (Quick Actions)
+            // 2. Quick Actions
             item {
-                Text("Quick Actions", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Quick Actions", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AdminColors.TextPrimary)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     QuickActionCard(
@@ -128,15 +131,16 @@ fun DashboardScreen(
                 }
             }
 
-            // 3. قسم يحتاج إلى إجراء (Needs Action - Pending Payment Review)
+            // 3. Needs Action
             if (pendingPayments.isNotEmpty()) {
                 item {
                     val urgentPayment = pendingPayments.first()
-                    Text("Needs Action", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("Needs Action", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AdminColors.TextPrimary)
                     Spacer(modifier = Modifier.height(8.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                        colors = CardDefaults.cardColors(containerColor = AdminColors.Warning.copy(alpha = 0.12f)),
+                        border = BorderStroke(1.dp, AdminColors.Warning.copy(alpha = 0.4f)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -145,13 +149,13 @@ fun DashboardScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Pending Payment Review", color = Color(0xFFB45309), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                Text(urgentPayment.requestId, color = Color.Gray, fontSize = 12.sp)
+                                Text("Pending Payment Review", color = AdminColors.Warning, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(urgentPayment.requestId, color = AdminColors.TextSecondary, fontSize = 12.sp)
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(urgentPayment.studentName, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("Course: ${urgentPayment.courseTitle}", fontSize = 14.sp, color = Color.DarkGray)
-                            Text("ID: ${urgentPayment.studentId}", fontSize = 12.sp, color = Color.Gray)
+                            Text(urgentPayment.studentName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = AdminColors.TextPrimary)
+                            Text("Course: ${urgentPayment.courseTitle}", fontSize = 14.sp, color = AdminColors.TextSecondary)
+                            Text("ID: ${urgentPayment.studentId}", fontSize = 12.sp, color = AdminColors.TextSecondary)
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -161,11 +165,14 @@ fun DashboardScreen(
                                 Text(
                                     "EGP ${urgentPayment.amountEgp.toInt()} • ${urgentPayment.paymentMethod}",
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0F172A)
+                                    color = AdminColors.TextPrimary
                                 )
                                 Button(
                                     onClick = onNavigateToPayments,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706))
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AdminColors.Warning,
+                                        contentColor = Color.Black
+                                    )
                                 ) {
                                     Text("Review Payment")
                                 }
@@ -182,7 +189,7 @@ fun DashboardScreen(
 fun StatMiniItem(label: String, value: String) {
     Column {
         Text(value, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Text(label, color = Color.LightGray, fontSize = 12.sp)
+        Text(label, color = AdminColors.TextSecondary, fontSize = 12.sp)
     }
 }
 
@@ -197,13 +204,14 @@ fun QuickActionCard(
     Card(
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
+        border = BorderStroke(1.dp, AdminColors.Border)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Icon(icon, contentDescription = title, tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, contentDescription = title, tint = AdminColors.Accent)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(subtitle, color = Color.Gray, fontSize = 12.sp)
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AdminColors.TextPrimary)
+            Text(subtitle, color = AdminColors.TextSecondary, fontSize = 12.sp)
         }
     }
 }

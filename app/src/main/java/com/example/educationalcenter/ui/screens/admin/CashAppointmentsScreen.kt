@@ -1,6 +1,5 @@
 package com.example.educationalcenter.ui.screens.admin
 
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,14 +20,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val CashNavy = Color(0xFF14284B)
-private val CashBg = Color(0xFFF5F7FB)
-private val CashGreen = Color(0xFF00796B)
+private val CashNavy = AdminColors.Surface
+private val CashBg = AdminColors.Background
+private val CashGreen = AdminColors.Accent
 
 enum class AppointmentStatus(val label: String, val color: Color) {
-    AWAITING("Awaiting Confirmation", Color(0xFFD84315)),
-    CONFIRMED("Confirmed", Color(0xFF2E7D32)),
-    COMPLETED("Completed", Color(0xFF2E7D32))
+    AWAITING("Awaiting Confirmation", AdminColors.Danger),
+    CONFIRMED("Confirmed", AdminColors.Success),
+    COMPLETED("Completed", AdminColors.Success)
 }
 
 data class CashAppointment(
@@ -88,7 +87,7 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HeaderStat("Cash Received", appointments.count { it.cashReceived }, CashGreen, Modifier.weight(1f))
-                HeaderStat("Awaiting Confirmation", appointments.count { it.status == AppointmentStatus.AWAITING }, Color(0xFFEF6C00), Modifier.weight(1f))
+                HeaderStat("Awaiting Confirmation", appointments.count { it.status == AppointmentStatus.AWAITING }, AdminColors.Warning, Modifier.weight(1f))
             }
         }
 
@@ -108,7 +107,7 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
                     }
                 }
             }
-            if (visible.isEmpty()) Text("No appointments found.", color = Color.Gray, fontSize = 13.sp)
+            if (visible.isEmpty()) Text("No appointments found.", color = AdminColors.TextSecondary, fontSize = 13.sp)
             visible.forEach { a ->
                 AppointmentRow(a, a.id == selectedId) { selectedId = a.id }
             }
@@ -119,10 +118,10 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
             var notes by remember(a.id) { mutableStateOf("") }
             CashCard("Appointment Details") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Tag(a.id, Color.DarkGray)
+                    Tag(a.id, AdminColors.TextSecondary)
                 }
                 Column(
-                    Modifier.fillMaxWidth().background(Color(0xFFF5F7FB), RoundedCornerShape(12.dp)).padding(12.dp),
+                    Modifier.fillMaxWidth().background(AdminColors.Background, RoundedCornerShape(12.dp)).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     DetailRow("Student", a.studentName)
@@ -130,14 +129,14 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
                     HorizontalDivider()
                     DetailRow("Course", a.course)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Amount Due", fontSize = 12.sp, color = Color.Gray)
+                        Text("Amount Due", fontSize = 12.sp, color = AdminColors.TextSecondary)
                         Text("EGP ${a.amount}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = CashGreen)
                     }
                     DetailRow("Appointment Date", a.date)
                     DetailRow("Time", a.time)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Payment", fontSize = 12.sp, color = Color.Gray)
-                        if (a.cashReceived) Tag("Received", Color(0xFF2E7D32)) else Tag("Not Received", Color(0xFFD84315))
+                        Text("Payment", fontSize = 12.sp, color = AdminColors.TextSecondary)
+                        if (a.cashReceived) Tag("Received", AdminColors.Success) else Tag("Not Received", AdminColors.Danger)
                     }
                 }
 
@@ -152,7 +151,7 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
                     onClick = { update(a.copy(cashReceived = true)) },
                     enabled = !a.cashReceived,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
                 ) { Text("Mark Cash Received") }
 
                 OutlinedButton(
@@ -176,8 +175,8 @@ fun CashAppointmentsScreen(onBack: () -> Unit = {}) {
 
 @Composable
 private fun HeaderStat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier.background(Color.White, RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Text(label, fontSize = 11.sp, color = Color.Gray)
+    Column(modifier.background(AdminColors.Field, RoundedCornerShape(12.dp)).padding(12.dp)) {
+        Text(label, fontSize = 11.sp, color = AdminColors.TextSecondary)
         Text("$value", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = color)
     }
 }
@@ -187,26 +186,26 @@ private fun AppointmentRow(a: CashAppointment, selected: Boolean, onClick: () ->
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) CashGreen else Color(0xFFE3E8F0))
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) CashGreen else AdminColors.Border)
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
             Text("EGP ${a.amount}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.End) {
                 Text(a.studentName, fontWeight = FontWeight.Bold)
-                Text(a.studentId, fontSize = 11.sp, color = Color.Gray)
-                Text(a.course, fontSize = 12.sp, color = Color.DarkGray)
+                Text(a.studentId, fontSize = 11.sp, color = AdminColors.TextSecondary)
+                Text(a.course, fontSize = 12.sp, color = AdminColors.TextSecondary)
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Tag(if (a.cashReceived) "Received" else "Not Received", if (a.cashReceived) Color(0xFF2E7D32) else Color.Gray)
+                    Tag(if (a.cashReceived) "Received" else "Not Received", if (a.cashReceived) AdminColors.Success else AdminColors.TextSecondary)
                     Tag(a.status.label, a.status.color)
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${a.date} · ${a.time}", fontSize = 11.sp, color = Color.Gray)
+                    Text("${a.date} · ${a.time}", fontSize = 11.sp, color = AdminColors.TextSecondary)
                     Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Default.CalendarToday, null, Modifier.size(12.dp), tint = Color.Gray)
+                    Icon(Icons.Default.CalendarToday, null, Modifier.size(12.dp), tint = AdminColors.TextSecondary)
                 }
             }
         }
@@ -216,7 +215,7 @@ private fun AppointmentRow(a: CashAppointment, selected: Boolean, onClick: () ->
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, fontSize = 12.sp, color = Color.Gray)
+        Text(label, fontSize = 12.sp, color = AdminColors.TextSecondary)
         Text(value, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     }
 }
@@ -235,7 +234,7 @@ private fun Tag(text: String, color: Color) {
 private fun CashCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

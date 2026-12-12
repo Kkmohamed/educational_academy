@@ -20,15 +20,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.model.PaymentRequest
-import com.example.myapplication.model.PaymentStatus
-import com.example.myapplication.viewmodel.AdminViewModel
+import com.example.educationalcenter.ui.model.PaymentRequest
+import com.example.educationalcenter.ui.model.PaymentStatus
+import com.example.educationalcenter.ui.viewmodel.AdminViewModel
 
-private val PayNavy = Color(0xFF14284B)
-private val PayBg = Color(0xFFF5F7FB)
-private val PayGreen = Color(0xFF00796B)
-private val PayRed = Color(0xFFC62828)
-private val PayAmber = Color(0xFFB45309)
+private val PayNavy = AdminColors.Surface
+private val PayBg = AdminColors.Background
+private val PayGreen = AdminColors.Accent
+private val PayRed = AdminColors.Danger
+private val PayAmber = AdminColors.Warning
 
 private enum class PayTab(val label: String, val status: PaymentStatus?) {
     ALL("All", null),
@@ -47,7 +47,7 @@ private val rejectionReasons = listOf(
 
 private fun payStatusColor(s: PaymentStatus): Color = when (s) {
     PaymentStatus.PENDING -> PayAmber
-    PaymentStatus.VERIFIED -> Color(0xFF2E7D32)
+    PaymentStatus.VERIFIED -> AdminColors.Success
     PaymentStatus.REJECTED -> PayRed
 }
 
@@ -107,7 +107,7 @@ fun PaymentVerificationScreen(
                         modifier = Modifier
                             .weight(1f)
                             .background(
-                                if (tab == t) Color(0xFFE6EAF0) else Color.Transparent,
+                                if (tab == t) AdminColors.Accent.copy(alpha = 0.18f) else Color.Transparent,
                                 RoundedCornerShape(20.dp)
                             )
                             .clickable { tab = t; selectedId = null }
@@ -117,7 +117,7 @@ fun PaymentVerificationScreen(
                 }
             }
             if (filtered.isEmpty()) {
-                Text("No payment requests in this tab.", color = Color.Gray, fontSize = 13.sp)
+                Text("No payment requests in this tab.", color = AdminColors.TextSecondary, fontSize = 13.sp)
             }
             filtered.forEach { r ->
                 PayRequestRow(r, r.requestId == selected?.requestId) { selectedId = r.requestId }
@@ -155,7 +155,7 @@ fun PaymentVerificationScreen(
 
                 // Warning box
                 Column(
-                    Modifier.fillMaxWidth().background(Color(0xFFFFF4DC), RoundedCornerShape(12.dp)).padding(12.dp)
+                    Modifier.fillMaxWidth().background(AdminColors.Warning.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.ErrorOutline, null, tint = PayAmber, modifier = Modifier.size(16.dp))
@@ -164,7 +164,7 @@ fun PaymentVerificationScreen(
                     }
                     Text(
                         "Check the center's official account or transaction records. A screenshot, receipt upload, or reference number alone does not prove the funds arrived.",
-                        fontSize = 11.sp, color = Color.DarkGray
+                        fontSize = 11.sp, color = AdminColors.TextSecondary
                     )
                 }
 
@@ -178,7 +178,7 @@ fun PaymentVerificationScreen(
                     Button(
                         onClick = { viewModel.verifyPayment(r.requestId, true) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
                     ) { Text("Confirm Payment Received") }
 
                     HorizontalDivider()
@@ -202,28 +202,28 @@ fun PaymentVerificationScreen(
                         onClick = { viewModel.verifyPayment(r.requestId, false) },
                         enabled = reason != null,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                        border = BorderStroke(1.dp, if (reason != null) PayRed else Color.LightGray)
-                    ) { Text("Reject Payment", color = if (reason != null) PayRed else Color.Gray) }
+                        border = BorderStroke(1.dp, if (reason != null) PayRed else AdminColors.Border)
+                    ) { Text("Reject Payment", color = if (reason != null) PayRed else AdminColors.TextSecondary) }
                 } else {
                     Text(
                         if (r.status == PaymentStatus.VERIFIED) "This payment has been verified."
                         else "This payment was rejected.",
-                        fontSize = 13.sp, color = Color.Gray
+                        fontSize = 13.sp, color = AdminColors.TextSecondary
                     )
                 }
 
                 // Course Access Rules
                 Column(
-                    Modifier.fillMaxWidth().background(Color(0xFFE8F5F0), RoundedCornerShape(12.dp)).padding(12.dp)
+                    Modifier.fillMaxWidth().background(AdminColors.Accent.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Lock, null, tint = Color(0xFF00695C), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Lock, null, tint = AdminColors.Accent, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Course Access Rules", fontWeight = FontWeight.Bold, color = Color(0xFF00695C), fontSize = 13.sp)
+                        Text("Course Access Rules", fontWeight = FontWeight.Bold, color = AdminColors.Accent, fontSize = 13.sp)
                     }
                     Text(
                         "Paid course content stays locked until an administrator verifies the payment and activates enrollment.",
-                        fontSize = 11.sp, color = Color.DarkGray
+                        fontSize = 11.sp, color = AdminColors.TextSecondary
                     )
                 }
             }
@@ -234,8 +234,8 @@ fun PaymentVerificationScreen(
 
 @Composable
 private fun PayStat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier.background(Color.White, RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Text(label, fontSize = 11.sp, color = Color.Gray)
+    Column(modifier.background(AdminColors.Field, RoundedCornerShape(12.dp)).padding(12.dp)) {
+        Text(label, fontSize = 11.sp, color = AdminColors.TextSecondary)
         Text("$value", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = color)
     }
 }
@@ -245,20 +245,20 @@ private fun PayRequestRow(r: PaymentRequest, selected: Boolean, onClick: () -> U
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) PayGreen else Color(0xFFE3E8F0))
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) PayGreen else AdminColors.Border)
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
             Text("EGP ${r.amountEgp.toInt()}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.End) {
                 Text(r.studentName, fontWeight = FontWeight.Bold)
-                Text("${r.requestId} · ${r.studentId}", fontSize = 11.sp, color = Color.Gray)
-                Text(r.courseTitle, fontSize = 12.sp, color = Color.DarkGray)
+                Text("${r.requestId} · ${r.studentId}", fontSize = 11.sp, color = AdminColors.TextSecondary)
+                Text(r.courseTitle, fontSize = 12.sp, color = AdminColors.TextSecondary)
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     PayTag(payStatusLabel(r.status), payStatusColor(r.status))
-                    PayTag(r.paymentMethod, Color.DarkGray)
+                    PayTag(r.paymentMethod, AdminColors.TextSecondary)
                 }
             }
         }
@@ -268,7 +268,7 @@ private fun PayRequestRow(r: PaymentRequest, selected: Boolean, onClick: () -> U
 @Composable
 private fun PayDetail(label: String, value: String, bold: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, fontSize = 12.sp, color = Color.Gray)
+        Text(label, fontSize = 12.sp, color = AdminColors.TextSecondary)
         Text(value, fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp)
     }
 }
@@ -287,7 +287,7 @@ private fun PayTag(text: String, color: Color) {
 private fun PayCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

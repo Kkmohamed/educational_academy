@@ -1,6 +1,5 @@
 package com.example.educationalcenter.ui.screens.admin
 
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 enum class StudentStatus(val label: String, val color: Color) {
-    ACTIVE("Active", Color(0xFF2E7D32)),
-    PENDING_PAYMENT("Pending Payment", Color(0xFFEF6C00)),
-    NO_ENROLLMENT("No Enrollment", Color(0xFFD84315)),
-    SUSPENDED("Suspended", Color(0xFFC62828))
+    ACTIVE("Active", AdminColors.Success),
+    PENDING_PAYMENT("Pending Payment", AdminColors.Warning),
+    NO_ENROLLMENT("No Enrollment", AdminColors.Danger),
+    SUSPENDED("Suspended", AdminColors.Danger)
 }
 
 data class Student(
@@ -105,13 +104,13 @@ fun ManageStudentsScreen(
                     Text("Student accounts, enrollments and access control.", color = Color.White.copy(0.7f), fontSize = 12.sp)
                     Spacer(Modifier.height(12.dp))
                     Column(
-                        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(14.dp)).padding(14.dp)
+                        Modifier.fillMaxWidth().background(AdminColors.Field, RoundedCornerShape(14.dp)).padding(14.dp)
                     ) {
-                        Text("Registered Students", color = Color.Gray, fontSize = 12.sp)
+                        Text("Registered Students", color = AdminColors.TextSecondary, fontSize = 12.sp)
                         Text("${students.size}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "${students.count { it.status == StudentStatus.ACTIVE }} active accounts",
-                            color = Color(0xFF00796B), fontSize = 11.sp
+                            color = AdminColors.Accent, fontSize = 11.sp
                         )
                     }
                 }
@@ -119,12 +118,12 @@ fun ManageStudentsScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SummaryCard(
-                        Icons.Default.AccessTime, Color(0xFFEF6C00),
+                        Icons.Default.AccessTime, AdminColors.Warning,
                         "${students.count { it.status == StudentStatus.PENDING_PAYMENT }}",
                         "Pending Payments", Modifier.weight(1f)
                     )
                     SummaryCard(
-                        Icons.Default.Person, Color(0xFF00796B),
+                        Icons.Default.Person, AdminColors.Accent,
                         "${students.count { it.status == StudentStatus.ACTIVE }}",
                         "Active Students", Modifier.weight(1f)
                     )
@@ -159,7 +158,7 @@ fun ManageStudentsScreen(
                     }
                 }
             }
-            item { Text("${visible.size} student(s) found", color = Color.Gray, fontSize = 13.sp) }
+            item { Text("${visible.size} student(s) found", color = AdminColors.TextSecondary, fontSize = 13.sp) }
 
             if (visible.isEmpty()) {
                 item {
@@ -200,12 +199,12 @@ fun ManageStudentsScreen(
 
 @Composable
 private fun SummaryCard(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier = Modifier) {
-    Card(modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(modifier, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = AdminColors.Surface)) {
         Column(Modifier.padding(14.dp)) {
             Icon(icon, null, tint = tint)
             Spacer(Modifier.height(6.dp))
             Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(label, fontSize = 11.sp, color = Color.Gray)
+            Text(label, fontSize = 11.sp, color = AdminColors.TextSecondary)
         }
     }
 }
@@ -220,17 +219,17 @@ private fun StudentCard(
     var expanded by remember { mutableStateOf(false) }
     val suspended = student.status == StudentStatus.SUSPENDED
 
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = AdminColors.Surface)) {
         Column(Modifier.clickable { expanded = !expanded }.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).background(Navy.copy(alpha = 0.08f), CircleShape),
+                    Modifier.size(44.dp).background(AdminColors.Accent.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Default.Person, null, tint = Navy) }
+                ) { Icon(Icons.Default.Person, null, tint = AdminColors.Accent) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(student.name, fontWeight = FontWeight.Bold)
-                    Text("${student.id} · ${student.username}", fontSize = 11.sp, color = Color.Gray)
+                    Text("${student.id} · ${student.username}", fontSize = 11.sp, color = AdminColors.TextSecondary)
                 }
                 Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, null)
             }
@@ -238,9 +237,9 @@ private fun StudentCard(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusBadge(
                     if (student.verified) "Verified" else if (student.status == StudentStatus.NO_ENROLLMENT) "Unpaid" else "Pending",
-                    if (student.verified) Color(0xFF2E7D32) else Color.Gray
+                    if (student.verified) AdminColors.Success else AdminColors.TextSecondary
                 )
-                StatusBadge("${student.courses} course(s)", Color(0xFF546E7A))
+                StatusBadge("${student.courses} course(s)", AdminColors.TextSecondary)
                 StatusBadge(student.status.label, student.status.color)
             }
 
@@ -260,7 +259,7 @@ private fun StudentCard(
                             onClick = onToggleSuspend,
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (suspended) Color(0xFF2E7D32) else Color(0xFFEF6C00)
+                                containerColor = if (suspended) AdminColors.Success else AdminColors.Warning
                             )
                         ) {
                             Icon(if (suspended) Icons.Default.LockOpen else Icons.Default.Block, null, Modifier.size(18.dp))
@@ -268,7 +267,7 @@ private fun StudentCard(
                             Text(if (suspended) "Activate" else "Suspend")
                         }
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Default.Delete, "Delete", tint = Color(0xFFC62828))
+                            Icon(Icons.Default.Delete, "Delete", tint = AdminColors.Danger)
                         }
                     }
                 }

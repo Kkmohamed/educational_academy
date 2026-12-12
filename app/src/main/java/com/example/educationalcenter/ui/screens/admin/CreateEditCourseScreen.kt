@@ -21,8 +21,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val FormNavy = Color(0xFF14284B)
-private val FormBg = Color(0xFFF5F7FB)
+private val FormNavy = AdminColors.Surface
+private val FormBg = AdminColors.Background
 
 enum class EnrollmentStatus(val label: String) {
     AVAILABLE_NOW("Available Now"),
@@ -158,23 +158,23 @@ fun CreateEditCourseScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFE8F5F0), RoundedCornerShape(14.dp))
+                    .background(AdminColors.Accent.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
                     .clickable { onUploadContent() }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.CloudUpload, null, tint = Color(0xFF00796B))
+                Icon(Icons.Default.CloudUpload, null, tint = AdminColors.Accent)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Upload Lessons & PDFs", fontWeight = FontWeight.Bold, color = Color(0xFF00695C))
-                    Text("Manage videos, documents and lesson order", fontSize = 11.sp, color = Color.Gray)
+                    Text("Upload Lessons & PDFs", fontWeight = FontWeight.Bold, color = AdminColors.Accent)
+                    Text("Manage videos, documents and lesson order", fontSize = 11.sp, color = AdminColors.TextSecondary)
                 }
             }
         }
 
         // Enrollment & Availability
         SectionCard("Enrollment & Availability") {
-            Text("Enrollment Status", fontSize = 12.sp, color = Color.Gray)
+            Text("Enrollment Status", fontSize = 12.sp, color = AdminColors.TextSecondary)
             EnrollmentStatus.entries.forEach { s ->
                 RadioRow(s.label, form.enrollment == s) { form = form.copy(enrollment = s) }
             }
@@ -185,7 +185,7 @@ fun CreateEditCourseScreen(
             }
             Text(
                 "The course can be published while individual lessons remain locked until their release date.",
-                fontSize = 11.sp, color = Color.Gray
+                fontSize = 11.sp, color = AdminColors.TextSecondary
             )
         }
 
@@ -198,29 +198,29 @@ fun CreateEditCourseScreen(
             }
             Text(
                 "When unpublished, the course is not shown in the catalog. Existing enrollment and payment records must be retained.",
-                fontSize = 11.sp, color = Color.Gray
+                fontSize = 11.sp, color = AdminColors.TextSecondary
             )
 
             // Course Preview
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFEFF3F9), RoundedCornerShape(14.dp))
+                    .background(AdminColors.Field, RoundedCornerShape(14.dp))
                     .padding(14.dp)
             ) {
-                Text("COURSE PREVIEW", fontSize = 10.sp, color = Color.Gray)
+                Text("COURSE PREVIEW", fontSize = 10.sp, color = AdminColors.TextSecondary)
                 Spacer(Modifier.height(6.dp))
                 Text(form.name.ifBlank { "Course name" }, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(form.instructor.ifBlank { "Instructor" }, fontSize = 12.sp, color = Color.Gray)
+                Text(form.instructor.ifBlank { "Instructor" }, fontSize = 12.sp, color = AdminColors.TextSecondary)
                 Text(
                     "${form.lessonCount.ifBlank { "0" }} lessons · EGP ${form.price.ifBlank { "0" }}",
-                    fontSize = 12.sp, color = Color.Gray
+                    fontSize = 12.sp, color = AdminColors.TextSecondary
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (form.published) "Published" else "Draft",
                     fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (form.published) Color(0xFF2E7D32) else Color(0xFFEF6C00)
+                    color = if (form.published) AdminColors.Success else AdminColors.Warning
                 )
             }
         }
@@ -234,13 +234,13 @@ fun CreateEditCourseScreen(
                 ) onSave(form)
             },
             modifier = Modifier.fillMaxWidth().height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+            colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
         ) { Text("Save Course") }
 
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth().height(50.dp),
-            border = BorderStroke(1.dp, Color.LightGray)
+            border = BorderStroke(1.dp, AdminColors.Border)
         ) { Text("Cancel") }
 
         Spacer(Modifier.height(24.dp))
@@ -251,7 +251,7 @@ fun CreateEditCourseScreen(
 private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

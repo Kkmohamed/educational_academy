@@ -1,6 +1,5 @@
 package com.example.educationalcenter.ui.screens.admin
 
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,15 +27,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val LessonNavy = Color(0xFF14284B)
-private val LessonBg = Color(0xFFF5F7FB)
-private val LessonGreen = Color(0xFF00796B)
+private val LessonNavy = AdminColors.Surface
+private val LessonBg = AdminColors.Background
+private val LessonGreen = AdminColors.Accent
 
 enum class LessonType { VIDEO, PDF }
 enum class LessonStatus(val label: String, val color: Color) {
-    PUBLISHED("Published", Color(0xFF2E7D32)),
-    SCHEDULED("Scheduled", Color(0xFFEF6C00)),
-    DRAFT("Draft", Color(0xFF757575))
+    PUBLISHED("Published", AdminColors.Success),
+    SCHEDULED("Scheduled", AdminColors.Warning),
+    DRAFT("Draft", AdminColors.TextSecondary)
 }
 
 data class LessonItem(
@@ -118,7 +117,7 @@ fun LessonsPdfManagerScreen(
 
         // Add New Content
         LessonCard("Add New Content") {
-            Text("Content Type", fontSize = 12.sp, color = Color.Gray)
+            Text("Content Type", fontSize = 12.sp, color = AdminColors.TextSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LessonRadio("Video Lesson", type == LessonType.VIDEO) { type = LessonType.VIDEO }
                 LessonRadio("PDF Material", type == LessonType.PDF) { type = LessonType.PDF }
@@ -149,7 +148,7 @@ fun LessonsPdfManagerScreen(
                 Text(
                     if (type == LessonType.VIDEO) "MP4 recommended · Video stored in protected platform storage"
                     else "PDF only · Document stored in protected platform storage",
-                    fontSize = 11.sp, color = Color.Gray
+                    fontSize = 11.sp, color = AdminColors.TextSecondary
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
@@ -165,7 +164,7 @@ fun LessonsPdfManagerScreen(
             LessonDropdown("Who Can Access This Content?", access, accessOptions, { access = it })
             Text(
                 "Paid course content remains locked until an administrator confirms payment and activates enrollment.",
-                fontSize = 11.sp, color = Color.Gray
+                fontSize = 11.sp, color = AdminColors.TextSecondary
             )
             Button(
                 onClick = {
@@ -182,14 +181,14 @@ fun LessonsPdfManagerScreen(
                     title = ""; fileName = ""
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
             ) { Text("Add Content to List") }
         }
 
         // Course Content list
         LessonCard("Course Content") {
-            Text("${items.size} items", fontSize = 11.sp, color = Color.Gray)
-            Text("Use the arrows to reorder lessons. Changes here are local to the prototype.", fontSize = 11.sp, color = Color.Gray)
+            Text("${items.size} items", fontSize = 11.sp, color = AdminColors.TextSecondary)
+            Text("Use the arrows to reorder lessons. Changes here are local to the prototype.", fontSize = 11.sp, color = AdminColors.TextSecondary)
             items.forEachIndexed { index, item ->
                 LessonRow(
                     index = index, item = item, isFirst = index == 0, isLast = index == items.lastIndex,
@@ -208,19 +207,19 @@ fun LessonsPdfManagerScreen(
 
         // Content Protection
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFFE8F5F0), RoundedCornerShape(14.dp)).padding(14.dp)
+            Modifier.fillMaxWidth().background(AdminColors.Accent.copy(alpha = 0.12f), RoundedCornerShape(14.dp)).padding(14.dp)
         ) {
-            Text("Content Protection", fontWeight = FontWeight.Bold, color = Color(0xFF00695C), fontSize = 13.sp)
+            Text("Content Protection", fontWeight = FontWeight.Bold, color = AdminColors.Accent, fontSize = 13.sp)
             Text(
                 "Videos and PDFs should be delivered through authenticated access checks. Android screenshot restrictions can help protect video playback, but no system can guarantee that content cannot be copied or recorded externally.",
-                fontSize = 11.sp, color = Color.DarkGray
+                fontSize = 11.sp, color = AdminColors.TextSecondary
             )
         }
 
         Button(
             onClick = onNext,
             modifier = Modifier.fillMaxWidth().height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+            colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
         ) {
             Text("Next: Manage Students")
             Spacer(Modifier.width(6.dp))
@@ -257,7 +256,7 @@ private fun LessonRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0xFFE3E8F0), RoundedCornerShape(14.dp))
+            .border(1.dp, AdminColors.Border, RoundedCornerShape(14.dp))
             .padding(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -272,11 +271,11 @@ private fun LessonRow(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text("${index + 1}. ${item.title}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(item.meta, fontSize = 11.sp, color = Color.Gray)
+                Text(item.meta, fontSize = 11.sp, color = AdminColors.TextSecondary)
                 Pill(item.status.label, item.status.color)
             }
             Box(
-                Modifier.size(34.dp).background(Color(0xFFE0F2F1), CircleShape),
+                Modifier.size(34.dp).background(AdminColors.Accent.copy(alpha = 0.15f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -289,15 +288,15 @@ private fun LessonRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = onTogglePublish,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
             ) { Text(if (item.status == LessonStatus.PUBLISHED) "Unpublish" else "Publish", fontSize = 12.sp) }
             Spacer(Modifier.weight(1f))
             OutlinedButton(
                 onClick = onRemove,
-                border = BorderStroke(1.dp, Color(0xFFC62828)),
+                border = BorderStroke(1.dp, AdminColors.Danger),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-            ) { Text("Remove", color = Color(0xFFC62828), fontSize = 12.sp) }
+            ) { Text("Remove", color = AdminColors.Danger, fontSize = 12.sp) }
             Spacer(Modifier.width(6.dp))
             OutlinedButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
                 Text("Edit", fontSize = 12.sp)
@@ -308,11 +307,11 @@ private fun LessonRow(
 
 @Composable
 private fun MiniStat(icon: ImageVector, value: Int, label: String, modifier: Modifier = Modifier) {
-    Card(modifier, shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(modifier, shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = AdminColors.Surface)) {
         Column(Modifier.padding(12.dp)) {
             Icon(icon, null, tint = LessonGreen, modifier = Modifier.size(18.dp))
             Text("$value", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(label, fontSize = 11.sp, color = Color.Gray)
+            Text(label, fontSize = 11.sp, color = AdminColors.TextSecondary)
         }
     }
 }
@@ -321,7 +320,7 @@ private fun MiniStat(icon: ImageVector, value: Int, label: String, modifier: Mod
 private fun LessonCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AdminColors.Surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -363,7 +362,7 @@ private fun LessonDropdown(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
             shape = RoundedCornerShape(24.dp),
             colors = if (white) OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White, unfocusedContainerColor = Color.White
+                focusedContainerColor = AdminColors.Field, unfocusedContainerColor = AdminColors.Field
             ) else OutlinedTextFieldDefaults.colors(),
             modifier = Modifier.fillMaxWidth().menuAnchor()
         )

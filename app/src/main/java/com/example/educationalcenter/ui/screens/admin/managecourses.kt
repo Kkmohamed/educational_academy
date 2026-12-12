@@ -22,12 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val Navy = Color(0xFF14284B)
+val Navy = AdminColors.Surface
 
 enum class CourseStatus(val label: String, val color: Color) {
-    PUBLISHED("Published", Color(0xFF2E7D32)),
-    DRAFT("Draft", Color(0xFFEF6C00)),
-    ARCHIVED("Archived", Color(0xFF757575))
+    PUBLISHED("Published", AdminColors.Success),
+    DRAFT("Draft", AdminColors.Warning),
+    ARCHIVED("Archived", AdminColors.TextSecondary)
 }
 
 data class Course(
@@ -109,7 +109,7 @@ fun ManageCoursesScreen(
                 Button(
                     onClick = { onOpenForm(null) },   // ✅ تعديل: كان  editing = null; showForm = true
                     modifier = Modifier.fillMaxWidth().height(48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)
                 ) {
                     Icon(Icons.Default.Add, null)
                     Spacer(Modifier.width(6.dp))
@@ -135,7 +135,7 @@ fun ManageCoursesScreen(
                     }
                 }
             }
-            item { Text("${visible.size} courses found", color = Color.Gray, fontSize = 13.sp) }
+            item { Text("${visible.size} courses found", color = AdminColors.TextSecondary, fontSize = 13.sp) }
 
             if (visible.isEmpty()) {
                 item {
@@ -210,7 +210,7 @@ private fun CourseCard(
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = AdminColors.Surface)) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StatusBadge(course.status.label, course.status.color)
@@ -225,26 +225,26 @@ private fun CourseCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).background(Color(0xFFE0F2F1), CircleShape),
+                    Modifier.size(44.dp).background(AdminColors.Accent.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.MenuBook, null, tint = Color(0xFF00796B)) }
+                ) { Icon(Icons.Outlined.MenuBook, null, tint = AdminColors.Accent) }
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(course.title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(course.instructor, color = Color.Gray, fontSize = 12.sp)
-                    Text("${course.lessons} lessons · ${course.enrolled} enrolled", color = Color.Gray, fontSize = 11.sp)
+                    Text(course.instructor, color = AdminColors.TextSecondary, fontSize = 12.sp)
+                    Text("${course.lessons} lessons · ${course.enrolled} enrolled", color = AdminColors.TextSecondary, fontSize = 11.sp)
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onContent, colors = ButtonDefaults.buttonColors(containerColor = Color.Black)) {
+                Button(onClick = onContent, colors = ButtonDefaults.buttonColors(containerColor = AdminColors.Accent, contentColor = AdminColors.OnAccent)) {
                     Text("Content")
                 }
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = onEdit) { Text("Edit") }
                 Spacer(Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("COURSE PRICE", fontSize = 10.sp, color = Color.Gray)
+                    Text("COURSE PRICE", fontSize = 10.sp, color = AdminColors.TextSecondary)
                     Text("EGP ${course.price}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -257,7 +257,7 @@ private fun CourseCard(
                 Spacer(Modifier.width(8.dp))
                 Text(if (course.status == CourseStatus.PUBLISHED) "Published" else "Hidden", fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
-                Text("Course visibility", fontSize = 12.sp, color = Color.Gray)
+                Text("Course visibility", fontSize = 12.sp, color = AdminColors.TextSecondary)
             }
         }
     }
