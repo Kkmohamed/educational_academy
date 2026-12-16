@@ -7,20 +7,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.educationalcenter.ui.model.ActivationProgressStep
 import com.example.educationalcenter.ui.model.ActivationStepStatus
+import com.example.educationalcenter.ui.model.AssessmentFilterTab
+import com.example.educationalcenter.ui.model.AssessmentListItem
+import com.example.educationalcenter.ui.model.AssessmentResultUiState
+import com.example.educationalcenter.ui.model.AssessmentStatus
+import com.example.educationalcenter.ui.model.AssessmentsUiState
 import com.example.educationalcenter.ui.model.CheckoutUiState
+import com.example.educationalcenter.ui.model.CourseLessonItem
+import com.example.educationalcenter.ui.model.CoursePlayerUiState
 import com.example.educationalcenter.ui.model.LearningCourseItem
 import com.example.educationalcenter.ui.model.LearningCourseStatus
 import com.example.educationalcenter.ui.model.LearningFilterTab
+import com.example.educationalcenter.ui.model.LessonAccessStatus
 import com.example.educationalcenter.ui.model.MyLearningUiState
 import com.example.educationalcenter.ui.model.PaymentMethodType
 import com.example.educationalcenter.ui.model.PaymentStatusUiState
 import com.example.educationalcenter.ui.model.ProfileActionType
 import com.example.educationalcenter.ui.model.ProfileUiState
+import com.example.educationalcenter.ui.model.QuizTakingUiState
+import com.example.educationalcenter.ui.model.ResultReviewFilter
+import com.example.educationalcenter.ui.model.defaultSampleQuizQuestions
 
 enum class ScopeRoute(val label: String) {
     CHECKOUT("Checkout"),
     PAYMENT_STATUS("Status"),
     MY_LEARNING("My Learning"),
+    COURSE_PLAYER("Player"),
+    ASSESSMENTS("Quizzes"),
+    QUIZ_TAKING("Taking Quiz"),
+    ASSESSMENT_RESULT("Result"),
     PROFILE("Profile")
 }
 
@@ -57,6 +72,25 @@ class AcademyScopeStateHolder(
         private set
 
     var learningState by mutableStateOf(MyLearningUiState())
+        private set
+
+    var coursePlayerState by mutableStateOf(CoursePlayerUiState())
+        private set
+
+    var assessmentsState by mutableStateOf(AssessmentsUiState())
+        private set
+
+    var quizTakingState by mutableStateOf(QuizTakingUiState())
+        private set
+
+    var assessmentResultState by mutableStateOf(
+        AssessmentResultUiState(
+            reviewedQuestions = defaultSampleQuizQuestions().mapIndexed { idx, q ->
+                val sampleAnswer = if (idx < 3) q.correctOptionIndex else (q.correctOptionIndex + 1) % q.options.size
+                q.copy(selectedOptionIndex = sampleAnswer)
+            }
+        )
+    )
         private set
 
     var profileState by mutableStateOf(ProfileUiState())
@@ -173,11 +207,10 @@ class AcademyScopeStateHolder(
     }
 
     fun onLearningCourseClick(course: LearningCourseItem) {
-        feedbackMessage = when (course.status) {
-            LearningCourseStatus.ACTIVE ->
-                "Resuming ${course.title} (${course.progressPercent ?: 0}% completed)"
+        when (course.status) {
+            LearningCourseStatus.ACTIVE -> openCoursePlayerForCourse(course)
             LearningCourseStatus.PENDING_CONFIRMATION ->
-                "${course.title} is locked until payment approval."
+                feedbackMessage = "${course.title} is locked until payment approval."
         }
     }
 
@@ -228,7 +261,196 @@ class AcademyScopeStateHolder(
         learningState = learningState.copy(courses = updatedCourses)
     }
 
-    // --- Profile & Settings Logic (Pages 13 - 14) ---
+    // --- Course Player Logic (Pages 16 - 17) ---
+    fun openCoursePlayerForCourse(course: LearningCourseItem) {
+        if (course.status != LearningCourseStatus.ACTIVE) {
+            feedbackMessage = "${course.title} is locked until payment approval."
+            return
+        }
+        coursePlayerState = coursePlayerState.copy(
+            courseId = course.id,
+            courseTitle = course.title.uppercase(),
+            instructorName = "Instructor: ${course.instructorName}",
+            statusBadgeText = "Course Active"
+        )
+        currentRoute = ScopeRoute.COURSE_PLAYER
+    }
+
+    fun togglePlayerPlayPause() {
+        coursePlayerState = coursePlayerState.copy(isPlaying = !coursePlayerState.isPlaying)
+    }
+
+    fun selectPlayerTab(tabIndex: Int) {
+        coursePlayerState = coursePlayerState.copy(selectedTabIndex = tabIndex)
+    }
+
+    fun onPlayerLessonClick(lesson: CourseLessonItem) {
+        if (lesson.accessStatus == LessonAccessStatus.LOCKED) {
+            feedbackMessage = "Lesson ${lesson.number} (${lesson.title}) is currently locked."
+            return
+        }
+        val updatedLessons = coursePlayerState.lessons.map { item ->
+            when {
+                item.id == lesson.id -> item.copy(accessStatus = LessonAccessStatus.CURRENT_PLAYING)
+                item.accessStatus == LessonAccessStatus.CURRENT_PLAYING ->
+                    item.copy(accessStatus = LessonAccessStatus.UNLOCKED_RESUME)
+                else -> item
+            }
+        }
+        coursePlayerState = coursePlayerState.copy(
+            lessons = updatedLessons,
+            currentLessonTitle = lesson.title,
+            totalDuration = lesson.durationText,
+            lessonProgressLabel = "LESSON ${lesson.number} OF ${coursePlayerState.lessons.size * 6}"
+        )
+    }
+
+    fun onPlayerPreviousLesson() {
+        val currentIdx = coursePlayerState.currentIndexInList
+        if (currentIdx > 0) {
+            onPlayerLessonClick(coursePlayerState.lessons[currentIdx - 1])
+        }
+    }
+
+    fun onPlayerNextLesson() {
+        val currentIdx = coursePlayerState.currentIndexInList
+        if (currentIdx < coursePlayerState.lessons.lastIndex) {
+            val nextLesson = coursePlayerState.lessons[currentIdx + 1]
+            if (nextLesson.accessStatus == LessonAccessStatus.LOCKED) {
+                feedbackMessage = "Next lesson is locked."
+            } else {
+                onPlayerLessonClick(nextLesson)
+            }
+        }
+    }
+
+    // --- Assessments Logic (Pages 18 - 21) ---
+    fun onAssessmentFilterChange(tab: AssessmentFilterTab) {
+        assessmentsState = assessmentsState.copy(selectedFilter = tab)
+    }
+
+    fun startAssessment(item: AssessmentListItem) {
+        if (item.status != AssessmentStatus.AVAILABLE) {
+            feedbackMessage = "${item.title} is ${item.status.name.lowercase()}."
+            return
+        }
+        val formattedMinutes = item.durationMinutes.toString().padStart(2, '0')
+        quizTakingState = QuizTakingUiState(
+            assessmentId = item.id,
+            statusBadge = "In Progress",
+            quizTitle = item.title,
+            courseTitle = item.courseTitle,
+            remainingTimeText = "$formattedMinutes:00",
+            currentQuestionIndex = 0,
+            questions = defaultSampleQuizQuestions()
+        )
+        currentRoute = ScopeRoute.QUIZ_TAKING
+    }
+
+    fun onSelectQuizOption(optionIndex: Int) {
+        val updated = quizTakingState.questions.mapIndexed { idx, q ->
+            if (idx == quizTakingState.currentQuestionIndex) {
+                q.copy(selectedOptionIndex = optionIndex)
+            } else {
+                q
+            }
+        }
+        quizTakingState = quizTakingState.copy(questions = updated)
+    }
+
+    fun onToggleFlagQuizQuestion() {
+        val updated = quizTakingState.questions.mapIndexed { idx, q ->
+            if (idx == quizTakingState.currentQuestionIndex) {
+                q.copy(isFlaggedForReview = !q.isFlaggedForReview)
+            } else {
+                q
+            }
+        }
+        quizTakingState = quizTakingState.copy(questions = updated)
+    }
+
+    fun onSelectQuizQuestionIndex(index: Int) {
+        if (index in quizTakingState.questions.indices) {
+            quizTakingState = quizTakingState.copy(currentQuestionIndex = index)
+        }
+    }
+
+    fun onQuizPreviousQuestion() {
+        if (quizTakingState.hasPrevious) {
+            quizTakingState = quizTakingState.copy(
+                currentQuestionIndex = quizTakingState.currentQuestionIndex - 1
+            )
+        }
+    }
+
+    fun onQuizNextQuestion() {
+        if (quizTakingState.hasNext) {
+            quizTakingState = quizTakingState.copy(
+                currentQuestionIndex = quizTakingState.currentQuestionIndex + 1
+            )
+        }
+    }
+
+    fun submitQuizExam() {
+        val questions = quizTakingState.questions
+        val total = questions.size.coerceAtLeast(1)
+        val correct = questions.count { it.selectedOptionIndex == it.correctOptionIndex }
+        val incorrect = total - correct
+        val percent = (correct * 100) / total
+        val passingScore = 70
+        val badge = if (percent >= passingScore) "Passed" else "Needs Improvement"
+
+        assessmentResultState = assessmentResultState.copy(
+            quizTitle = quizTakingState.quizTitle,
+            courseTitle = quizTakingState.courseTitle,
+            statusBadge = badge,
+            scoreText = "$correct/$total Correct",
+            scorePercent = percent,
+            passingScorePercent = passingScore,
+            correctCount = correct,
+            incorrectCount = incorrect,
+            samplePreviewNote = "Submitted attempt result",
+            selectedReviewFilter = ResultReviewFilter.ALL_QUESTIONS,
+            reviewedQuestions = questions
+        )
+
+        val updatedAssessments = assessmentsState.assessments.map { item ->
+            if (item.id == quizTakingState.assessmentId) {
+                item.copy(status = AssessmentStatus.COMPLETED)
+            } else {
+                item
+            }
+        }
+        assessmentsState = assessmentsState.copy(
+            assessments = updatedAssessments,
+            readyToStartCount = updatedAssessments.count { it.status == AssessmentStatus.AVAILABLE }.coerceAtLeast(0),
+            resultsAvailableCount = updatedAssessments.count { it.status == AssessmentStatus.COMPLETED }
+        )
+
+        currentRoute = ScopeRoute.ASSESSMENT_RESULT
+    }
+
+    fun onResultReviewFilterChange(filter: ResultReviewFilter) {
+        assessmentResultState = assessmentResultState.copy(selectedReviewFilter = filter)
+    }
+
+    fun openResultForAssessment(item: AssessmentListItem) {
+        if (assessmentResultState.reviewedQuestions.isEmpty()) {
+            assessmentResultState = assessmentResultState.copy(
+                quizTitle = item.title,
+                courseTitle = item.courseTitle,
+                reviewedQuestions = defaultSampleQuizQuestions()
+            )
+        } else {
+            assessmentResultState = assessmentResultState.copy(
+                quizTitle = item.title,
+                courseTitle = item.courseTitle
+            )
+        }
+        currentRoute = ScopeRoute.ASSESSMENT_RESULT
+    }
+
+    // --- Profile & Settings Logic (Pages 13 - 15) ---
     fun onProfileAction(action: ProfileActionType) {
         activeProfileDialog = when (action) {
             ProfileActionType.EDIT_PROFILE -> ProfileDialogState.EditProfile
